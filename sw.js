@@ -1,6 +1,6 @@
 // Service worker: simpan salinan fail app supaya ia boleh dibuka tanpa internet.
 // Rekod job TIADA di sini. Rekod kekal dalam localStorage.
-const NAMA_CACHE = "side-income-v5";
+const NAMA_CACHE = "side-income-v6";
 const FAIL_APP = [
   "./",
   "index.html",
@@ -9,10 +9,9 @@ const FAIL_APP = [
   "analitik.js",
   "kalendar.js",
   "manifest.webmanifest",
-  "ikon/ikon-192.png",
-  "ikon/ikon-512.png",
-  "ikon/ikon-bulat-512.png",
-  "ikon/ikon-apple.png",
+  "ikon/logo-e1-192.png",
+  "ikon/logo-e1-512.png",
+  "ikon/logo-e1-apple.png",
 ];
 const HOS_FONT = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
