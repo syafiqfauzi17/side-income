@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5fd">
+  <title>Side Income</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon/ikon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="ikon/ikon-apple.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="analitik.js" defer></script>
+  <script src="kalendar.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="atas">
+    <div class="tajuk-atas">
+      <h1 id="tajuk-skrin" tabindex="-1">Side Income</h1>
+      <button type="button" class="bulan-semasa" id="bulan-semasa" hidden>Balik ke bulan ini</button>
+    </div>
+    <div class="pilih-bulan" id="pilih-bulan">
+      <button type="button" id="bulan-sebelum" aria-label="Bulan sebelum">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <p id="nama-bulan" aria-live="polite"></p>
+      <button type="button" id="bulan-selepas" aria-label="Bulan selepas">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <p id="amaran" class="ralat" role="alert"></p>
+  </header>
+
+  <main>
+    <div class="skrin" data-skrin="utama">
+    <section class="ringkasan" aria-labelledby="tajuk-ringkasan">
+      <h2 id="tajuk-ringkasan"><span class="titik dapat"></span>Dah dapat</h2>
+      <p class="angka-besar" id="jumlah-dapat"></p>
+      <p class="daripada" id="jumlah-harga"></p>
+
+      <div class="bar" aria-hidden="true">
+        <span class="dapat" id="bar-dapat"></span>
+        <span class="belum" id="bar-belum"></span>
+        <span class="hilang" id="bar-hilang"></span>
+      </div>
+
+      <dl>
+        <div>
+          <dt><span class="titik belum"></span>Belum bayar</dt>
+          <dd id="jumlah-belum"></dd>
+        </div>
+        <div>
+          <dt><span class="titik hilang"></span>Tak dapat</dt>
+          <dd id="jumlah-hilang"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="tajuk-senarai">
+      <div class="tajuk-baris">
+        <h2 id="tajuk-senarai">Senarai job</h2>
+        <p class="bilangan" id="bilangan"></p>
+      </div>
+
+      <div id="kosong" class="kosong">
+        <p id="teks-kosong"></p>
+        <button type="button" class="butang-utama" id="tambah-pertama">Tambah job pertama</button>
+      </div>
+      <ul class="senarai" id="senarai-job"></ul>
+    </section>
+
+    <section class="backup" aria-labelledby="tajuk-backup">
+      <h2 id="tajuk-backup">Backup</h2>
+      <p>Rekod disimpan dalam browser ini sahaja. Muat turun salinan semua job sebagai fail. Fail ini mengandungi nama pelanggan dan jumlah duit, jadi simpan di tempat yang selamat.</p>
+      <div class="dua-butang">
+        <button type="button" class="butang-biasa" id="muat-turun">Muat turun</button>
+        <button type="button" class="butang-biasa" id="pilih-backup">Pulihkan</button>
+      </div>
+      <input type="file" id="fail-backup" accept=".json,application/json" aria-label="Pilih fail backup" hidden>
+      <p id="ralat-backup" class="ralat" role="alert"></p>
+      <p id="mesej-backup" role="status"></p>
+    </section>
+    </div>
+
+    <div class="skrin" data-skrin="analitik" hidden>
+      <section class="kad" aria-labelledby="tajuk-pecahan">
+        <h2 id="tajuk-pecahan">Ke mana harga upah pergi?</h2>
+        <div class="donat">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="landasan" cx="60" cy="60" r="50"/>
+            <circle id="donat-dapat" class="garis-dapat" cx="60" cy="60" r="50" pathLength="100"/>
+            <circle id="donat-belum" class="garis-belum" cx="60" cy="60" r="50" pathLength="100"/>
+            <circle id="donat-hilang" class="garis-hilang" cx="60" cy="60" r="50" pathLength="100"/>
+          </svg>
+          <p><strong id="donat-jumlah"></strong><span>Harga upah</span></p>
+        </div>
+        <ul class="petunjuk">
+          <li><span class="titik dapat"></span>Dah dapat <b id="nilai-dapat"></b><span class="peratus" id="peratus-dapat"></span></li>
+          <li><span class="titik belum"></span>Belum bayar <b id="nilai-belum"></b><span class="peratus" id="peratus-belum"></span></li>
+          <li><span class="titik hilang"></span>Tak dapat <b id="nilai-hilang"></b><span class="peratus" id="peratus-hilang"></span></li>
+        </ul>
+      </section>
+
+      <section class="kad" aria-labelledby="tajuk-trend">
+        <h2 id="tajuk-trend">Income dapat, 6 bulan (RM)</h2>
+        <p class="banding" id="banding"></p>
+        <ul class="trend" id="trend"></ul>
+      </section>
+    </div>
+
+    <div class="skrin" data-skrin="kalendar" hidden>
+      <section class="kad" aria-label="Kalendar job">
+        <div class="nama-hari" aria-hidden="true">
+          <span>Ahd</span><span>Isn</span><span>Sel</span><span>Rab</span><span>Kha</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="grid-hari" id="grid-hari"></div>
+        <ul class="petunjuk-kalendar">
+          <li><span class="jalur-contoh dapat"></span>Tiada baki</li>
+          <li><span class="jalur-contoh belum"></span>Belum bayar penuh</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="tajuk-hari">
+        <div class="tajuk-baris">
+          <h2 id="tajuk-hari"></h2>
+          <p class="bilangan" id="bilangan-hari"></p>
+        </div>
+        <p class="kosong" id="kosong-hari">Tiada job pada tarikh ini. Tekan + untuk tambah.</p>
+        <ul class="senarai" id="senarai-hari"></ul>
+      </section>
+    </div>
+
+    <div class="skrin" data-skrin="hutang" hidden>
+      <section class="ringkasan" aria-labelledby="tajuk-hutang">
+        <h2 id="tajuk-hutang"><span class="titik belum"></span>Semua yang belum bayar</h2>
+        <p class="angka-besar" id="jumlah-hutang"></p>
+        <p class="daripada" id="bilangan-hutang"></p>
+
+        <dl class="butiran-hutang">
+          <div>
+            <dt>Paling lama</dt>
+            <dd id="hutang-paling-lama"></dd>
+          </div>
+          <div>
+            <dt>Sebulan ke atas</dt>
+            <dd id="hutang-lama"></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="tajuk-senarai-hutang">
+        <div class="tajuk-baris">
+          <h2 id="tajuk-senarai-hutang">Paling lama dulu</h2>
+        </div>
+        <p class="kosong" id="kosong-hutang">Tiada bayaran yang ditunggu.</p>
+        <ul class="senarai" id="senarai-hutang"></ul>
+      </section>
+    </div>
+  </main>
+
+  <p id="mesej" role="status"></p>
+
+  <nav class="menu" aria-label="Menu utama">
+    <a href="#utama">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>
+      Utama
+    </a>
+    <a href="#analitik">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
+      Analitik
+    </a>
+    <button type="button" class="butang-tambah" id="buka-borang" aria-label="Tambah job">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <a href="#kalendar">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>
+      Kalendar
+    </a>
+    <a href="#hutang">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2"/></svg>
+      Hutang
+    </a>
+  </nav>
+
+  <dialog id="dialog-job" aria-labelledby="tajuk-borang">
+    <form id="borang-job">
+      <div class="dialog-atas">
+        <h2 id="tajuk-borang">Tambah job</h2>
+        <button type="button" class="butang-tutup" data-tutup aria-label="Tutup borang">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-isi">
+        <div class="medan-harga">
+          <label for="harga">Harga upah</label>
+          <div>
+            <span aria-hidden="true">RM</span>
+            <input id="harga" type="number" min="0.01" max="9999999" step="0.01" inputmode="decimal" required autofocus>
+          </div>
+        </div>
+
+        <div class="medan">
+          <label for="nama">Nama job</label>
+          <input id="nama" type="text" required>
+        </div>
+        <div class="medan">
+          <label for="pelanggan">Pelanggan</label>
+          <input id="pelanggan" type="text" required>
+        </div>
+        <div class="medan separuh">
+          <label for="tarikh">Tarikh mula</label>
+          <input id="tarikh" type="date" required>
+        </div>
+        <div class="medan separuh">
+          <label for="tarikh-siap">Tarikh siap</label>
+          <input id="tarikh-siap" type="date" aria-describedby="bantuan-siap">
+        </div>
+        <p class="penuh bantuan" id="bantuan-siap">Kosongkan tarikh siap kalau job belum siap.</p>
+        <div class="medan">
+          <label for="dibayar">Dah dibayar (RM)</label>
+          <input id="dibayar" type="number" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="medan separuh">
+          <label for="diskaun">Diskaun (RM)</label>
+          <input id="diskaun" type="number" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="medan separuh">
+          <label for="tak-bayar">Tak akan bayar (RM)</label>
+          <input id="tak-bayar" type="number" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="medan">
+          <label for="nota">Nota atau sebab (tak wajib)</label>
+          <textarea id="nota" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="dialog-bawah">
+        <p id="ralat" class="ralat" role="alert"></p>
+        <p class="baki-borang">
+          <span>Belum bayar</span>
+          <output id="baki-borang"></output>
+        </p>
+        <button type="submit" class="butang-utama" id="hantar-borang">Simpan job</button>
+        <button type="button" class="butang-padam" id="buka-padam" hidden>Padam job</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-bayar" aria-labelledby="tajuk-bayar">
+    <form id="borang-bayar">
+      <div class="dialog-atas">
+        <h2 id="tajuk-bayar">Rekod bayaran</h2>
+        <button type="button" class="butang-tutup" data-tutup aria-label="Tutup rekod bayaran">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-isi">
+        <p class="penuh" id="butiran-bayar"></p>
+        <div class="medan-harga">
+          <label for="bayaran">Bayaran diterima</label>
+          <div>
+            <span aria-hidden="true">RM</span>
+            <input id="bayaran" type="number" min="0.01" step="0.01" inputmode="decimal" required autofocus>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-bawah">
+        <p id="ralat-bayar" class="ralat" role="alert"></p>
+        <p class="baki-borang">
+          <span>Baki selepas ini</span>
+          <output id="baki-selepas"></output>
+        </p>
+        <button type="submit" class="butang-utama">Simpan bayaran</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-padam" aria-labelledby="tajuk-padam" aria-describedby="butiran-padam">
+    <div class="dialog-atas">
+      <h2 id="tajuk-padam">Padam job ini?</h2>
+    </div>
+    <div class="dialog-isi">
+      <p class="penuh" id="butiran-padam"></p>
+    </div>
+    <div class="dialog-bawah">
+      <p id="ralat-padam" class="ralat" role="alert"></p>
+      <div class="dua-butang">
+        <button type="button" class="butang-biasa" data-tutup autofocus>Batal</button>
+        <button type="button" class="butang-bahaya" id="sahkan-padam">Padam job</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-pulih" aria-labelledby="tajuk-pulih" aria-describedby="butiran-pulih">
+    <div class="dialog-atas">
+      <h2 id="tajuk-pulih">Pulihkan backup ini?</h2>
+    </div>
+    <div class="dialog-isi">
+      <p class="penuh" id="butiran-pulih"></p>
+    </div>
+    <div class="dialog-bawah">
+      <p id="ralat-pulih" class="ralat" role="alert"></p>
+      <div class="dua-butang">
+        <button type="button" class="butang-biasa" data-tutup autofocus>Batal</button>
+        <button type="button" class="butang-bahaya" id="sahkan-pulih">Ganti rekod</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
