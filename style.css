@@ -230,7 +230,7 @@ section {
   display: flex;
   gap: 2px;
   height: 8px;
-  margin: 24px 0 20px;
+  margin-top: 20px;
   border-radius: 4px;
   background: rgb(255 255 255 / 0.15);
   overflow: hidden;
@@ -255,24 +255,6 @@ section {
   margin-top: 2px;
   font-size: 1.125rem;
   font-weight: 700;
-}
-
-/* Satu baris untuk setiap jenis, supaya jumlah besar tetap muat di telefon. */
-.ringkasan .pecahan {
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-
-.pecahan div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.ringkasan .pecahan dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .butiran-hutang {
@@ -378,13 +360,15 @@ section {
   text-decoration: none;
 }
 
+/* Hijau rasmi WhatsApp. Tulisan gelap sebab putih atas hijau ini susah dibaca. */
 .butang-kecil.whatsapp {
-  background: var(--biru-lembut);
-  color: var(--biru);
+  gap: 8px;
+  background: #25d366;
+  color: var(--dakwat);
 }
 
 .butang-kecil.whatsapp:hover {
-  background: #d3deff;
+  background: #1fbf5b;
 }
 
 .butang-kecil:active {

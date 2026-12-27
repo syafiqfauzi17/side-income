@@ -314,10 +314,8 @@ function paparRingkasan() {
   paparAngkaBesar("#jumlah-dapat", jumlah.dapat);
   cari("#jumlah-harga").textContent =
     `daripada ${formatRM(jumlah.harga)} harga upah, ${jobBulanIni.length} job`;
-  cari("#jumlah-belum").textContent = formatRM(jumlah.belum);
-  cari("#jumlah-diskaun").textContent = formatRM(jumlah.diskaun);
-  cari("#jumlah-hilang").textContent = formatRM(jumlah.hilang);
 
+  // Jumlah untuk setiap warna ada di skrin Analitik.
   paparBar("#bar-dapat", "Dah dapat", jumlah.dapat, jumlah.harga);
   paparBar("#bar-belum", "Belum bayar", jumlah.belum, jumlah.harga);
   paparBar("#bar-diskaun", "Diskaun", jumlah.diskaun, jumlah.harga);
@@ -335,6 +333,7 @@ function buatButang(teks, job, fungsi) {
 // Pautan wa.me buka chat WhatsApp terus, walaupun nombor itu tiada dalam contact.
 function buatPautanWhatsApp(job) {
   const pautan = buatElemen("a", "butang-kecil whatsapp", "WhatsApp");
+  pautan.prepend(cari("#logo-whatsapp").content.cloneNode(true));
   pautan.href = "https://wa.me/" + nomborWhatsApp(job.telefon);
   pautan.target = "_blank";
   pautan.rel = "noopener noreferrer";
