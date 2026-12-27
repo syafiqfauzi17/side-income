@@ -287,7 +287,7 @@ section {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 0 12px;
-  align-items: center;
+  align-items: start;
   padding: 14px;
   border-radius: 18px;
   background: var(--putih);
@@ -310,10 +310,13 @@ section {
 }
 
 .butiran,
-.nota,
 .status {
   color: var(--pudar);
   font-size: 0.8125rem;
+}
+
+.butiran {
+  margin-top: 2px;
 }
 
 .duit {
@@ -333,9 +336,50 @@ section {
   font-weight: 600;
 }
 
-.nota {
-  grid-column: 2 / -1;
-  margin-top: 6px;
+.status.lunas {
+  color: #0b6b4f;
+  font-weight: 600;
+}
+
+/* Bila keempat-empat butang ada, Butiran ambil satu baris supaya Edit tak jatuh sendirian. */
+.buka-butiran:has(~ :nth-child(4)) {
+  flex-basis: 100%;
+  text-align: left;
+}
+
+.buka-butiran {
+  margin-right: auto;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--biru);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.buka-butiran:hover {
+  text-decoration: underline;
+}
+
+.jadual-butiran {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--latar);
+  font-size: 0.8125rem;
+}
+
+.jadual-butiran dt {
+  color: var(--pudar);
+}
+
+.jadual-butiran dd {
+  font-weight: 600;
+  white-space: pre-line;
 }
 
 .tindakan {

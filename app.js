@@ -175,10 +175,23 @@ function formatTarikh(tarikh) {
   return `${hari}/${bulan}/${tahun}`;
 }
 
+// Tarikh pendek untuk kad job, contoh: "25 Dis 2026".
+function formatTarikhPendek(tarikh) {
+  const nama = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+  const [tahun, bulan, hari] = tarikh.split("-").map(Number);
+  return `${hari} ${nama[bulan - 1]} ${tahun}`;
+}
+
+// Bulan dan tahun yang sama tak diulang: "24 - 25 Dis 2026", "28 Nov - 2 Dis 2026".
 function formatTarikhJob(job) {
-  if (!job.tarikhSiap) return "Mula " + formatTarikh(job.tarikh);
-  if (job.tarikhSiap === job.tarikh) return formatTarikh(job.tarikh);
-  return `${formatTarikh(job.tarikh)} hingga ${formatTarikh(job.tarikhSiap)}`;
+  const mula = formatTarikhPendek(job.tarikh);
+  if (!job.tarikhSiap) return "Mula " + mula;
+  if (job.tarikhSiap === job.tarikh) return mula;
+
+  const bahagian = mula.split(" ");
+  if (job.tarikh.slice(0, 7) === job.tarikhSiap.slice(0, 7)) bahagian.length = 1;
+  else if (job.tarikh.slice(0, 4) === job.tarikhSiap.slice(0, 4)) bahagian.length = 2;
+  return `${bahagian.join(" ")} - ${formatTarikhPendek(job.tarikhSiap)}`;
 }
 
 // Hutang dikira dari tarikh siap. Kalau tiada, guna tarikh mula.
@@ -209,14 +222,14 @@ function formatTempoh(tarikh) {
 // Tunjuk bila pelanggan bayar, dan berapa lama selepas job siap.
 function formatBayaran(job) {
   if (!job.tarikhBayar) return "";
-  const tarikh = formatTarikh(job.tarikhBayar);
-  if (kiraBaki(job) > 0) return `Bayaran terakhir ${tarikh}`;
+  const tarikh = formatTarikhPendek(job.tarikhBayar);
+  if (kiraBaki(job) > 0) return `${formatRM(job.dibayar)} setakat ${tarikh}`;
 
   const asas = job.tarikhSiap ? "siap" : "mula";
   const tempoh = kiraTempoh(tarikhHutang(job), job.tarikhBayar);
-  if (tempoh.hari < 0) return `Bayar ${tarikh}, sebelum ${asas}`;
-  if (tempoh.hari === 0) return `Bayar ${tarikh}, hari sama ${asas}`;
-  return `Bayar ${tarikh}, ${formatJarak(tempoh)} lepas ${asas}`;
+  if (tempoh.hari < 0) return `${tarikh}, sebelum ${asas}`;
+  if (tempoh.hari === 0) return `${tarikh}, hari sama ${asas}`;
+  return `${tarikh}, ${formatJarak(tempoh)} lepas ${asas}`;
 }
 
 function formatJarak({ bulan, hari }) {
@@ -343,6 +356,41 @@ function buatPautanWhatsApp(job) {
   return pautan;
 }
 
+// BUTIRAN: bayaran, diskaun dan nota disorok sampai butang ditekan.
+// Id yang terbuka diingat, supaya butiran tak tertutup sendiri bila senarai dilukis semula.
+const butiranTerbuka = new Set();
+
+function buatButiran(job) {
+  const isi = [
+    ["Dibayar", formatBayaran(job)],
+    ["Diskaun", job.diskaun > 0 ? formatRM(job.diskaun) : ""],
+    ["Tak dapat", job.takBayar > 0 ? formatRM(job.takBayar) : ""],
+    ["Nota", job.nota],
+  ].filter(([, nilai]) => nilai);
+  if (isi.length === 0) return [];
+
+  const jadual = buatElemen("dl", "jadual-butiran", "");
+  for (const [label, nilai] of isi) {
+    jadual.append(buatElemen("dt", "", label), buatElemen("dd", "", nilai));
+  }
+
+  const butang = buatElemen("button", "buka-butiran", "");
+  butang.type = "button";
+  const papar = () => {
+    const terbuka = butiranTerbuka.has(job.id);
+    jadual.hidden = !terbuka;
+    butang.textContent = terbuka ? "Tutup butiran" : "Butiran";
+    butang.setAttribute("aria-expanded", terbuka);
+    butang.setAttribute("aria-label", `${butang.textContent}: ${job.nama}`);
+  };
+  butang.addEventListener("click", () => {
+    if (!butiranTerbuka.delete(job.id)) butiranTerbuka.add(job.id);
+    papar();
+  });
+  papar();
+  return [butang, jadual];
+}
+
 function buatBarisJob(job) {
   const baki = kiraBaki(job);
   const baris = document.createElement("li");
@@ -357,31 +405,28 @@ function buatBarisJob(job) {
     buatElemen("p", "butiran", job.pelanggan),
     buatElemen("p", "butiran", formatTarikhJob(job)),
   );
-  const bayaran = formatBayaran(job);
-  if (bayaran) maklumat.append(buatElemen("p", "butiran", bayaran));
 
   const duit = buatElemen("div", "duit", "");
   duit.append(buatElemen("p", "harga", formatRM(job.harga)));
   if (baki > 0) {
     duit.append(buatElemen("p", "status hutang", "Belum " + formatRM(baki)));
     duit.append(buatElemen("p", "status", formatTempoh(tarikhHutang(job))));
+  } else if (job.dibayar > 0 && job.takBayar === 0) {
+    duit.append(buatElemen("p", "status lunas", "Dah bayar"));
   } else {
     duit.append(buatElemen("p", "status", "Tiada baki"));
   }
 
   baris.append(huruf, maklumat, duit);
 
-  const sebab = [];
-  if (job.diskaun > 0) sebab.push("Diskaun " + formatRM(job.diskaun));
-  if (job.takBayar > 0) sebab.push("Tak akan bayar " + formatRM(job.takBayar));
-  if (job.nota) sebab.push(job.nota);
-  if (sebab.length > 0) baris.append(buatElemen("p", "nota", sebab.join(". ")));
-
+  const [bukaButiran, jadual] = buatButiran(job);
   const tindakan = buatElemen("div", "tindakan", "");
+  if (bukaButiran) tindakan.append(bukaButiran);
   if (baki > 0) tindakan.append(buatButang("Rekod bayaran", job, bukaBayar));
   if (nomborWhatsApp(job.telefon)) tindakan.append(buatPautanWhatsApp(job));
   tindakan.append(buatButang("Edit", job, bukaEdit));
   baris.append(tindakan);
+  if (jadual) baris.append(jadual);
 
   return baris;
 }
@@ -465,7 +510,7 @@ function siap(teks, id) {
   const baris = [...document.querySelectorAll("[data-skrin]:not([hidden]) li[data-id]")].find(
     (li) => li.dataset.id === id,
   );
-  (baris?.querySelector("button") ?? cari("#tajuk-skrin")).focus();
+  (baris?.querySelector("button.butang-kecil") ?? cari("#tajuk-skrin")).focus();
 }
 
 cari("#buka-borang").addEventListener("click", bukaTambah);
