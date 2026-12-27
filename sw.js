@@ -1,6 +1,6 @@
 // Service worker: simpan salinan fail app supaya ia boleh dibuka tanpa internet.
 // Rekod job TIADA di sini. Rekod kekal dalam localStorage.
-const NAMA_CACHE = "side-income-v3";
+const NAMA_CACHE = "side-income-v4";
 const FAIL_APP = [
   "./",
   "index.html",

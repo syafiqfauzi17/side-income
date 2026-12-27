@@ -114,12 +114,12 @@ function kiraBaki(job) {
   return job.harga - job.dibayar - job.diskaun - job.takBayar;
 }
 
-// Diskaun ialah pilihan kita sendiri, jadi ia ditolak daripada harga.
+// harga = dapat + belum + diskaun + hilang, jadi setiap ringgit ada tempatnya.
 // "hilang" hanya untuk duit yang pelanggan memang tak nak bayar.
 function kiraJumlah(senarai) {
   const jumlah = { harga: 0, diskaun: 0, dapat: 0, belum: 0, hilang: 0 };
   for (const job of senarai) {
-    jumlah.harga += job.harga - job.diskaun;
+    jumlah.harga += job.harga;
     jumlah.diskaun += job.diskaun;
     jumlah.dapat += job.dibayar;
     jumlah.belum += kiraBaki(job);
@@ -312,14 +312,15 @@ function paparRingkasan() {
   const jumlah = kiraJumlah(jobBulanIni);
 
   paparAngkaBesar("#jumlah-dapat", jumlah.dapat);
-  const jenisHarga = jumlah.diskaun > 0 ? `lepas diskaun ${formatRM(jumlah.diskaun)}` : "harga upah";
   cari("#jumlah-harga").textContent =
-    `daripada ${formatRM(jumlah.harga)} ${jenisHarga}, ${jobBulanIni.length} job`;
+    `daripada ${formatRM(jumlah.harga)} harga upah, ${jobBulanIni.length} job`;
   cari("#jumlah-belum").textContent = formatRM(jumlah.belum);
+  cari("#jumlah-diskaun").textContent = formatRM(jumlah.diskaun);
   cari("#jumlah-hilang").textContent = formatRM(jumlah.hilang);
 
   paparBar("#bar-dapat", "Dah dapat", jumlah.dapat, jumlah.harga);
   paparBar("#bar-belum", "Belum bayar", jumlah.belum, jumlah.harga);
+  paparBar("#bar-diskaun", "Diskaun", jumlah.diskaun, jumlah.harga);
   paparBar("#bar-hilang", "Tak dapat", jumlah.hilang, jumlah.harga);
 }
 

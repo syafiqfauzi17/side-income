@@ -48,13 +48,18 @@
       <div class="bar" aria-hidden="true">
         <span class="dapat" id="bar-dapat"></span>
         <span class="belum" id="bar-belum"></span>
+        <span class="diskaun" id="bar-diskaun"></span>
         <span class="hilang" id="bar-hilang"></span>
       </div>
 
-      <dl>
+      <dl class="pecahan">
         <div>
           <dt><span class="titik belum"></span>Belum bayar</dt>
           <dd id="jumlah-belum"></dd>
+        </div>
+        <div>
+          <dt><span class="titik diskaun"></span>Diskaun</dt>
+          <dd id="jumlah-diskaun"></dd>
         </div>
         <div>
           <dt><span class="titik hilang"></span>Tak dapat</dt>
@@ -97,17 +102,17 @@
             <circle class="landasan" cx="60" cy="60" r="50"/>
             <circle id="donat-dapat" class="garis-dapat" cx="60" cy="60" r="50" pathLength="100"/>
             <circle id="donat-belum" class="garis-belum" cx="60" cy="60" r="50" pathLength="100"/>
+            <circle id="donat-diskaun" class="garis-diskaun" cx="60" cy="60" r="50" pathLength="100"/>
             <circle id="donat-hilang" class="garis-hilang" cx="60" cy="60" r="50" pathLength="100"/>
           </svg>
-          <p><strong id="donat-jumlah"></strong><span id="donat-label"></span></p>
+          <p><strong id="donat-jumlah"></strong><span>Harga upah</span></p>
         </div>
         <ul class="petunjuk">
           <li><span class="titik dapat"></span>Dah dapat <b id="nilai-dapat"></b><span class="peratus" id="peratus-dapat"></span></li>
           <li><span class="titik belum"></span>Belum bayar <b id="nilai-belum"></b><span class="peratus" id="peratus-belum"></span></li>
+          <li><span class="titik diskaun"></span>Diskaun <b id="nilai-diskaun"></b><span class="peratus" id="peratus-diskaun"></span></li>
           <li><span class="titik hilang"></span>Tak dapat <b id="nilai-hilang"></b><span class="peratus" id="peratus-hilang"></span></li>
-        </ul>
-        <p class="nota-diskaun" id="nota-diskaun"></p>
-      </section>
+        </ul>      </section>
 
       <section class="kad" aria-labelledby="tajuk-trend">
         <h2 id="tajuk-trend">Income dapat, 6 bulan (RM)</h2>

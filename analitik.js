@@ -9,7 +9,7 @@ function paparAnalitik() {
 
 // Graf bulat: setiap bahagian ialah satu bulatan yang dilukis sebahagian sahaja.
 function paparDonat(jumlah) {
-  const bahagian = ["dapat", "belum", "hilang"];
+  const bahagian = ["dapat", "belum", "diskaun", "hilang"];
   const adaNilai = bahagian.filter((nama) => jumlah[nama] > 0).length;
   const jurang = adaNilai > 1 ? 1.2 : 0;
   let mula = 0;
@@ -27,12 +27,7 @@ function paparDonat(jumlah) {
     cari("#peratus-" + nama).textContent = Math.round(peratus) + "%";
   }
 
-  const adaDiskaun = jumlah.diskaun > 0;
   cari("#donat-jumlah").textContent = formatRM(jumlah.harga);
-  cari("#donat-label").textContent = adaDiskaun ? "Lepas diskaun" : "Harga upah";
-  cari("#nota-diskaun").textContent = adaDiskaun
-    ? `Diskaun ${formatRM(jumlah.diskaun)} dah ditolak daripada harga upah.`
-    : "";
 }
 
 // RM1,500 kekal penuh; RM12,300 jadi 12.3K supaya muat atas bar.
