@@ -15,10 +15,12 @@ const dialog = cari("#dialog-job");
 const borang = cari("#borang-job");
 const inputNama = cari("#nama");
 const inputPelanggan = cari("#pelanggan");
+const inputTelefon = cari("#telefon");
 const inputTarikh = cari("#tarikh");
 const inputSiap = cari("#tarikh-siap");
 const inputHarga = cari("#harga");
 const inputDibayar = cari("#dibayar");
+const inputTarikhBayar = cari("#tarikh-bayar");
 const inputDiskaun = cari("#diskaun");
 const inputTakBayar = cari("#tak-bayar");
 const inputNota = cari("#nota");
@@ -26,6 +28,7 @@ const ralat = cari("#ralat");
 const dialogBayar = cari("#dialog-bayar");
 const borangBayar = cari("#borang-bayar");
 const inputBayaran = cari("#bayaran");
+const inputTarikhBayaran = cari("#tarikh-bayaran");
 const ralatBayar = cari("#ralat-bayar");
 const dialogPadam = cari("#dialog-padam");
 const ralatPadam = cari("#ralat-padam");
@@ -48,12 +51,15 @@ function muatData() {
     const data = teks === null ? [] : JSON.parse(teks);
     if (!Array.isArray(data)) throw new Error("Data bukan senarai");
 
-    // Job lama mungkin belum ada id atau tarikh siap, jadi lengkapkan dan simpan semula.
-    if (data.some((job) => !job.id || job.tarikhSiap === undefined)) {
+    // Job lama mungkin belum ada medan yang ditambah kemudian, jadi lengkapkan dan simpan semula.
+    const medanBaru = ["tarikhSiap", "telefon", "tarikhBayar"];
+    if (data.some((job) => !job.id || medanBaru.some((medan) => job[medan] === undefined))) {
       const lengkap = data.map((job) => ({
         ...job,
         id: job.id || buatId(),
         tarikhSiap: job.tarikhSiap ?? "",
+        telefon: job.telefon ?? "",
+        tarikhBayar: job.tarikhBayar ?? "",
       }));
       simpanData(lengkap);
       return lengkap;
@@ -108,15 +114,30 @@ function kiraBaki(job) {
   return job.harga - job.dibayar - job.diskaun - job.takBayar;
 }
 
+// Diskaun ialah pilihan kita sendiri, jadi ia ditolak daripada harga.
+// "hilang" hanya untuk duit yang pelanggan memang tak nak bayar.
 function kiraJumlah(senarai) {
-  const jumlah = { harga: 0, dapat: 0, belum: 0, hilang: 0 };
+  const jumlah = { harga: 0, diskaun: 0, dapat: 0, belum: 0, hilang: 0 };
   for (const job of senarai) {
-    jumlah.harga += job.harga;
+    jumlah.harga += job.harga - job.diskaun;
+    jumlah.diskaun += job.diskaun;
     jumlah.dapat += job.dibayar;
     jumlah.belum += kiraBaki(job);
-    jumlah.hilang += job.diskaun + job.takBayar;
+    jumlah.hilang += job.takBayar;
   }
   return jumlah;
+}
+
+// TELEFON: WhatsApp perlukan kod negara, jadi 012-345 6789 ditukar kepada 60123456789.
+// Pulangkan teks kosong kalau nombor itu tak lengkap.
+function nomborWhatsApp(telefon) {
+  let nombor = telefon.replace(/\D/g, "");
+  if (!telefon.trim().startsWith("+")) {
+    if (nombor.startsWith("00")) nombor = nombor.slice(2);
+    else if (nombor.startsWith("0")) nombor = "6" + nombor;
+    else if (nombor.startsWith("1") && nombor.length <= 10) nombor = "60" + nombor;
+  }
+  return nombor.length >= 10 && nombor.length <= 15 ? nombor : "";
 }
 
 // 4. TARIKH DAN BULAN
@@ -165,10 +186,10 @@ function tarikhHutang(job) {
   return job.tarikhSiap || job.tarikh;
 }
 
-// TEMPOH: berapa bulan penuh dan berapa hari sejak satu tarikh.
-function kiraTempoh(tarikh) {
+// TEMPOH: berapa bulan penuh dan berapa hari dari satu tarikh hingga tarikh lain.
+function kiraTempoh(tarikh, hingga = tarikhHariIni()) {
   const [tahunJob, bulanJob, hariJob] = tarikh.split("-").map(Number);
-  const [tahunKini, bulanKini, hariKini] = tarikhHariIni().split("-").map(Number);
+  const [tahunKini, bulanKini, hariKini] = hingga.split("-").map(Number);
 
   let bulan = (tahunKini - tahunJob) * 12 + (bulanKini - bulanJob);
   if (hariKini < hariJob) bulan -= 1; // bulan terakhir belum cukup
@@ -179,9 +200,26 @@ function kiraTempoh(tarikh) {
 }
 
 function formatTempoh(tarikh) {
-  const { bulan, hari } = kiraTempoh(tarikh);
-  if (hari < 0) return "Belum sampai tarikh";
-  if (hari === 0) return "Hari ini";
+  const tempoh = kiraTempoh(tarikh);
+  if (tempoh.hari < 0) return "Belum sampai tarikh";
+  if (tempoh.hari === 0) return "Hari ini";
+  return formatJarak(tempoh);
+}
+
+// Tunjuk bila pelanggan bayar, dan berapa lama selepas job siap.
+function formatBayaran(job) {
+  if (!job.tarikhBayar) return "";
+  const tarikh = formatTarikh(job.tarikhBayar);
+  if (kiraBaki(job) > 0) return `Bayaran terakhir ${tarikh}`;
+
+  const asas = job.tarikhSiap ? "siap" : "mula";
+  const tempoh = kiraTempoh(tarikhHutang(job), job.tarikhBayar);
+  if (tempoh.hari < 0) return `Bayar ${tarikh}, sebelum ${asas}`;
+  if (tempoh.hari === 0) return `Bayar ${tarikh}, hari sama ${asas}`;
+  return `Bayar ${tarikh}, ${formatJarak(tempoh)} lepas ${asas}`;
+}
+
+function formatJarak({ bulan, hari }) {
   if (bulan < 1) return `${hari} hari`;
   if (bulan < 12) return `${bulan} bulan`;
 
@@ -202,10 +240,12 @@ function bacaBorang() {
   return {
     nama: inputNama.value.trim(),
     pelanggan: inputPelanggan.value.trim(),
+    telefon: inputTelefon.value.trim(),
     tarikh: inputTarikh.value,
     tarikhSiap: inputSiap.value,
     harga: keSen(inputHarga.value),
     dibayar: keSen(inputDibayar.value),
+    tarikhBayar: inputTarikhBayar.value,
     diskaun: keSen(inputDiskaun.value),
     takBayar: keSen(inputTakBayar.value),
     nota: inputNota.value.trim(),
@@ -217,10 +257,12 @@ function isiBorang(job) {
   const keTeks = (sen) => (sen === 0 ? "" : String(sen / 100));
   inputNama.value = job.nama;
   inputPelanggan.value = job.pelanggan;
+  inputTelefon.value = job.telefon;
   inputTarikh.value = job.tarikh;
   inputSiap.value = job.tarikhSiap;
   inputHarga.value = keTeks(job.harga);
   inputDibayar.value = keTeks(job.dibayar);
+  inputTarikhBayar.value = job.tarikhBayar;
   inputDiskaun.value = keTeks(job.diskaun);
   inputTakBayar.value = keTeks(job.takBayar);
   inputNota.value = job.nota;
@@ -270,8 +312,9 @@ function paparRingkasan() {
   const jumlah = kiraJumlah(jobBulanIni);
 
   paparAngkaBesar("#jumlah-dapat", jumlah.dapat);
-  cari("#jumlah-harga").textContent = 
-    `daripada ${formatRM(jumlah.harga)} harga upah, ${jobBulanIni.length} job`;
+  const jenisHarga = jumlah.diskaun > 0 ? `lepas diskaun ${formatRM(jumlah.diskaun)}` : "harga upah";
+  cari("#jumlah-harga").textContent =
+    `daripada ${formatRM(jumlah.harga)} ${jenisHarga}, ${jobBulanIni.length} job`;
   cari("#jumlah-belum").textContent = formatRM(jumlah.belum);
   cari("#jumlah-hilang").textContent = formatRM(jumlah.hilang);
 
@@ -288,8 +331,17 @@ function buatButang(teks, job, fungsi) {
   return butang;
 }
 
-// "tanda" ialah teks tambahan untuk kalendar, contohnya "Hari mula".
-function buatBarisJob(job, tanda = "") {
+// Pautan wa.me buka chat WhatsApp terus, walaupun nombor itu tiada dalam contact.
+function buatPautanWhatsApp(job) {
+  const pautan = buatElemen("a", "butang-kecil whatsapp", "WhatsApp");
+  pautan.href = "https://wa.me/" + nomborWhatsApp(job.telefon);
+  pautan.target = "_blank";
+  pautan.rel = "noopener noreferrer";
+  pautan.setAttribute("aria-label", `WhatsApp ${job.pelanggan}`);
+  return pautan;
+}
+
+function buatBarisJob(job) {
   const baki = kiraBaki(job);
   const baris = document.createElement("li");
   baris.dataset.id = job.id;
@@ -303,7 +355,8 @@ function buatBarisJob(job, tanda = "") {
     buatElemen("p", "butiran", job.pelanggan),
     buatElemen("p", "butiran", formatTarikhJob(job)),
   );
-  if (tanda) maklumat.append(buatElemen("p", "tanda", tanda));
+  const bayaran = formatBayaran(job);
+  if (bayaran) maklumat.append(buatElemen("p", "butiran", bayaran));
 
   const duit = buatElemen("div", "duit", "");
   duit.append(buatElemen("p", "harga", formatRM(job.harga)));
@@ -324,6 +377,7 @@ function buatBarisJob(job, tanda = "") {
 
   const tindakan = buatElemen("div", "tindakan", "");
   if (baki > 0) tindakan.append(buatButang("Rekod bayaran", job, bukaBayar));
+  if (nomborWhatsApp(job.telefon)) tindakan.append(buatPautanWhatsApp(job));
   tindakan.append(buatButang("Edit", job, bukaEdit));
   baris.append(tindakan);
 
@@ -469,6 +523,24 @@ borang.addEventListener("submit", (event) => {
     return;
   }
 
+  if (job.telefon && !nomborWhatsApp(job.telefon)) {
+    ralat.textContent = "No telefon tak lengkap. Contoh: 012-345 6789.";
+    inputTelefon.focus();
+    return;
+  }
+
+  if (job.tarikhBayar && job.dibayar === 0) {
+    ralat.textContent = "Isi jumlah dah dibayar, atau kosongkan tarikh bayar.";
+    inputDibayar.focus();
+    return;
+  }
+
+  if (job.tarikhBayar > tarikhHariIni()) {
+    ralat.textContent = "Tarikh bayar tak boleh selepas hari ini.";
+    inputTarikhBayar.focus();
+    return;
+  }
+
   if (job.tarikhSiap && job.tarikhSiap < job.tarikh) {
     ralat.textContent = "Tarikh siap tak boleh lebih awal daripada tarikh mula.";
     inputSiap.focus();
@@ -520,6 +592,7 @@ function bukaBayar(id) {
   idBayar = id;
   cari("#butiran-bayar").textContent = `${job.nama}, ${job.pelanggan}. Belum bayar ${formatRM(kiraBaki(job))}.`;
   inputBayaran.value = String(kiraBaki(job) / 100);
+  inputTarikhBayaran.value = tarikhHariIni();
   ralatBayar.textContent = "";
   mesej.textContent = "";
   paparBakiSelepas();
@@ -548,7 +621,16 @@ borangBayar.addEventListener("submit", (event) => {
     return;
   }
 
-  const dikemas = { ...job, dibayar: job.dibayar + bayaran };
+  const tarikh = inputTarikhBayaran.value;
+  if (tarikh > tarikhHariIni()) {
+    ralatBayar.textContent = "Tarikh bayar tak boleh selepas hari ini.";
+    inputTarikhBayaran.focus();
+    return;
+  }
+
+  // Kalau dibayar beberapa kali, simpan tarikh yang paling akhir.
+  const tarikhBayar = tarikh > job.tarikhBayar ? tarikh : job.tarikhBayar;
+  const dikemas = { ...job, dibayar: job.dibayar + bayaran, tarikhBayar };
   const senaraiBaru = senaraiJob.map((lama) => (lama.id === job.id ? dikemas : lama));
   if (!tukarSenarai(senaraiBaru, ralatBayar)) return;
 
@@ -606,7 +688,10 @@ function semakJob(job) {
   const senSah = (nilai) => Number.isSafeInteger(nilai) && nilai >= 0;
   const tarikhSah = (nilai) =>
     /^\d{4}-\d{2}-\d{2}$/.test(nilai) && keTeksTarikh(new Date(nilai + "T00:00")) === nilai;
-  const tarikhSiap = job?.tarikhSiap ?? ""; // backup lama belum ada tarikh siap
+  // Backup lama belum ada tiga medan ini.
+  const tarikhSiap = job?.tarikhSiap ?? "";
+  const telefon = job?.telefon ?? "";
+  const tarikhBayar = job?.tarikhBayar ?? "";
 
   const sah =
     job !== null &&
@@ -616,6 +701,8 @@ function semakJob(job) {
     typeof job.nota === "string" &&
     tarikhSah(job.tarikh) &&
     (tarikhSiap === "" || (tarikhSah(tarikhSiap) && tarikhSiap >= job.tarikh)) &&
+    typeof telefon === "string" &&
+    (tarikhBayar === "" || tarikhSah(tarikhBayar)) &&
     [job.harga, job.dibayar, job.diskaun, job.takBayar].every(senSah) &&
     job.harga > 0 &&
     kiraBaki(job) >= 0;
@@ -625,10 +712,12 @@ function semakJob(job) {
     id: teksAda(job.id) ? job.id : buatId(),
     nama: job.nama.trim(),
     pelanggan: job.pelanggan.trim(),
+    telefon: telefon.trim(),
     tarikh: job.tarikh,
     tarikhSiap,
     harga: job.harga,
     dibayar: job.dibayar,
+    tarikhBayar,
     diskaun: job.diskaun,
     takBayar: job.takBayar,
     nota: job.nota,

@@ -310,12 +310,6 @@ section {
   font-size: 0.8125rem;
 }
 
-.tanda {
-  color: var(--biru);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 .duit {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -341,18 +335,36 @@ section {
 .tindakan {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .butang-kecil {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 12px;
   background: var(--latar);
+  color: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.butang-kecil.whatsapp {
+  background: var(--biru-lembut);
+  color: var(--biru);
+}
+
+.butang-kecil.whatsapp:hover {
+  background: #d3deff;
+}
+
+.butang-kecil:active {
+  transform: scale(0.97);
 }
 
 .butang-kecil:hover,
@@ -457,6 +469,7 @@ section {
   text-align: right;
 }
 
+.nota-diskaun,
 .banding {
   margin-top: 4px;
   color: var(--pudar);
@@ -524,9 +537,8 @@ section {
 
 .hari {
   display: grid;
-  grid-template-rows: 34px repeat(3, 6px) 14px;
-  gap: 2px 0;
-  padding: 2px 0 0;
+  grid-template-rows: 34px 14px;
+  padding: 2px 0;
   border-radius: 10px;
   background: transparent;
 }
@@ -566,45 +578,31 @@ section {
   font-weight: 700;
 }
 
-.jalur.mula {
-  margin-left: 5px;
-  border-radius: 3px 0 0 3px;
-}
-
-.jalur.akhir {
-  margin-right: 5px;
-  border-radius: 0 3px 3px 0;
-}
-
-.jalur.mula.akhir {
-  border-radius: 3px;
-}
-
-.lebih {
+.baris-titik {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
   color: var(--pudar);
   font-size: 0.6875rem;
   line-height: 14px;
 }
 
-.petunjuk-kalendar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 12px;
-  color: var(--pudar);
-  font-size: 0.8125rem;
+.titik-job {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--biru);
 }
 
-.petunjuk-kalendar li {
+.petunjuk-kalendar {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.jalur-contoh {
-  width: 20px;
-  height: 6px;
-  border-radius: 3px;
+  margin-top: 12px;
+  color: var(--pudar);
+  font-size: 0.8125rem;
 }
 
 /* Backup */

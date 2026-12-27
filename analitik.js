@@ -27,7 +27,12 @@ function paparDonat(jumlah) {
     cari("#peratus-" + nama).textContent = Math.round(peratus) + "%";
   }
 
+  const adaDiskaun = jumlah.diskaun > 0;
   cari("#donat-jumlah").textContent = formatRM(jumlah.harga);
+  cari("#donat-label").textContent = adaDiskaun ? "Lepas diskaun" : "Harga upah";
+  cari("#nota-diskaun").textContent = adaDiskaun
+    ? `Diskaun ${formatRM(jumlah.diskaun)} dah ditolak daripada harga upah.`
+    : "";
 }
 
 // RM1,500 kekal penuh; RM12,300 jadi 12.3K supaya muat atas bar.
