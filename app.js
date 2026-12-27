@@ -333,7 +333,9 @@ function buatButang(teks, job, fungsi) {
 // Pautan wa.me buka chat WhatsApp terus, walaupun nombor itu tiada dalam contact.
 function buatPautanWhatsApp(job) {
   const pautan = buatElemen("a", "butang-kecil whatsapp", "WhatsApp");
-  pautan.prepend(cari("#logo-whatsapp").content.cloneNode(true));
+  // Kalau logo tiada, butang dan senarai job mesti tetap keluar.
+  const logo = cari("#logo-whatsapp");
+  if (logo) pautan.prepend(logo.content.cloneNode(true));
   pautan.href = "https://wa.me/" + nomborWhatsApp(job.telefon);
   pautan.target = "_blank";
   pautan.rel = "noopener noreferrer";

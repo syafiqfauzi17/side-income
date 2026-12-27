@@ -1,13 +1,13 @@
 // Service worker: simpan salinan fail app supaya ia boleh dibuka tanpa internet.
 // Rekod job TIADA di sini. Rekod kekal dalam localStorage.
-const NAMA_CACHE = "side-income-v7";
+const NAMA_CACHE = "side-income-v8";
 const FAIL_APP = [
   "./",
   "index.html",
-  "style.css",
-  "app.js",
-  "analitik.js",
-  "kalendar.js",
+  "style.css?v=8",
+  "app.js?v=8",
+  "analitik.js?v=8",
+  "kalendar.js?v=8",
   "manifest.webmanifest",
   "ikon/logo-e1-192.png",
   "ikon/logo-e1-512.png",
@@ -17,7 +17,9 @@ const HOS_FONT = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 // 1. PASANG: simpan semua fail app.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(NAMA_CACHE).then((cache) => cache.addAll(FAIL_APP)));
+  // "reload" ambil fail terus dari internet, bukan salinan lama dalam simpanan browser.
+  const permintaan = FAIL_APP.map((fail) => new Request(fail, { cache: "reload" }));
+  event.waitUntil(caches.open(NAMA_CACHE).then((cache) => cache.addAll(permintaan)));
   self.skipWaiting();
 });
 
@@ -39,7 +41,8 @@ self.addEventListener("activate", (event) => {
 async function internetDulu(request) {
   const cache = await caches.open(NAMA_CACHE);
   try {
-    const jawapan = await fetch(request);
+    // "no-cache" tanya laman dulu sama ada fail berubah, supaya semua fail datang dari versi yang sama.
+    const jawapan = await fetch(request.url, { cache: "no-cache" });
     if (jawapan.ok) await cache.put(request, jawapan.clone());
     return jawapan;
   } catch (ralat) {
